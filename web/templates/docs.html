@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header" style="background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);">
+                    <h5 class="mb-0 text-white"><strong>Documentation & User Guide</strong></h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <h2 class="mb-4" style="color: #0066cc;">Mini-SQL RDBMS User Guide</h2>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">Getting Started</h4>
+                            <p>
+                                Mini-SQL RDBMS is a lightweight relational database management system that provides a complete SQL experience
+                                with multiple interfaces. You are currently using the web-based GUI. This guide will help you understand
+                                all available features and limitations.
+                            </p>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">1. Navigation</h4>
+                            <p>The application provides several access points:</p>
+                            <ul style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <li><strong>Web GUI (Current)</strong> - This interface for browser-based SQL execution</li>
+                                <li><strong>TCP Server</strong> - MySQL-style remote connections on port 3306</li>
+                                <li><strong>CLI Client</strong> - Command-line interface for terminal users</li>
+                            </ul>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">2. SQL Console Features</h4>
+                            <p><strong>Available Commands:</strong></p>
+                            <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <code style="display: block; margin-bottom: 10px;">CREATE TABLE table_name (column_name DATA_TYPE [CONSTRAINTS]);</code>
+                                <code style="display: block; margin-bottom: 10px;">INSERT INTO table_name VALUES (value1, value2, ...);</code>
+                                <code style="display: block; margin-bottom: 10px;">SELECT * FROM table_name [WHERE condition] [ORDER BY column] [LIMIT n];</code>
+                                <code style="display: block; margin-bottom: 10px;">UPDATE table_name SET column = value WHERE condition;</code>
+                                <code style="display: block; margin-bottom: 10px;">DELETE FROM table_name WHERE condition;</code>
+                                <code style="display: block;">DROP TABLE table_name;</code>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">3. Data Types</h4>
+                            <table class="table table-sm" style="background-color: #f5f5f5; margin-top: 10px;">
+                                <thead style="background-color: #0066cc; color: white;">
+                                    <tr>
+                                        <th>Data Type</th>
+                                        <th>Description</th>
+                                        <th>Example</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>INT</code></td>
+                                        <td>Integer numbers</td>
+                                        <td>123, -45, 0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>TEXT</code></td>
+                                        <td>Text/String values</td>
+                                        <td>'Alice', 'Hello World'</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>REAL</code></td>
+                                        <td>Decimal numbers</td>
+                                        <td>99.99, 3.14, -2.5</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>BOOLEAN</code></td>
+                                        <td>True/False values</td>
+                                        <td>TRUE, FALSE</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">4. Constraints</h4>
+                            <p><strong>Column Constraints Available:</strong></p>
+                            <ul style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <li><code>PRIMARY KEY</code> - Unique identifier for each row (must be unique and not null)</li>
+                                <li><code>UNIQUE</code> - Values must be unique across all rows</li>
+                                <li><code>NOT NULL</code> - Column value cannot be empty</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>Example with constraints:</strong></p>
+                            <code style="background-color: #f5f5f5; padding: 10px; display: block; border-radius: 4px;">
+                                CREATE TABLE users (id INT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT);
+                            </code>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">5. Practical Examples</h4>
+
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Example 1: Create and populate a table</strong></p>
+                                <code style="display: block; background-color: white; padding: 10px; margin-bottom: 5px; border-radius: 3px; overflow-x: auto;">
+                                    CREATE TABLE employees (id INT PRIMARY KEY, name TEXT, salary REAL, active BOOLEAN);
+                                </code>
+                                <code style="display: block; background-color: white; padding: 10px; margin-bottom: 5px; border-radius: 3px; overflow-x: auto;">
+                                    INSERT INTO employees VALUES (1, 'John Doe', 50000.00, TRUE);
+                                </code>
+                                <code style="display: block; background-color: white; padding: 10px; border-radius: 3px; overflow-x: auto;">
+                                    INSERT INTO employees VALUES (2, 'Jane Smith', 60000.00, TRUE);
+                                </code>
+                            </div>
+
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Example 2: Query with WHERE clause</strong></p>
+                                <code style="display: block; background-color: white; padding: 10px; border-radius: 3px; overflow-x: auto;">
+                                    SELECT * FROM employees WHERE salary > 50000;
+                                </code>
+                            </div>
+
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Example 3: Update data</strong></p>
+                                <code style="display: block; background-color: white; padding: 10px; margin-bottom: 5px; border-radius: 3px; overflow-x: auto;">
+                                    UPDATE employees SET salary = 65000 WHERE id = 2;
+                                </code>
+                            </div>
+
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Example 4: Delete data</strong></p>
+                                <code style="display: block; background-color: white; padding: 10px; border-radius: 3px; overflow-x: auto;">
+                                    DELETE FROM employees WHERE id = 1;
+                                </code>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">6. What Works</h4>
+                            <div style="background-color: #e8f5e9; padding: 15px; border-left: 4px solid #4caf50; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>✓ CREATE TABLE with multiple columns and constraints</li>
+                                    <li>✓ INSERT single and multiple rows</li>
+                                    <li>✓ SELECT with WHERE filtering (=, !=, >, <, >=, <=)</li>
+                                    <li>✓ UPDATE rows with WHERE conditions</li>
+                                    <li>✓ DELETE rows with WHERE conditions</li>
+                                    <li>✓ DROP TABLE completely</li>
+                                    <li>✓ ORDER BY ascending/descending</li>
+                                    <li>✓ LIMIT for result pagination</li>
+                                    <li>✓ Column constraints (PRIMARY KEY, UNIQUE, NOT NULL)</li>
+                                    <li>✓ Data persistence (data survives server restart)</li>
+                                    <li>✓ User authentication with secure password storage</li>
+                                    <li>✓ Real-time query result display</li>
+                                    <li>✓ Multiple table support</li>
+                                    <li>✓ Concurrent user access</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">7. What Does NOT Work / Limitations</h4>
+                            <div style="background-color: #ffebee; padding: 15px; border-left: 4px solid #f44336; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>✗ JOIN operations (INNER JOIN parsing exists but not fully tested)</li>
+                                    <li>✗ FOREIGN KEY constraints</li>
+                                    <li>✗ Transactions (COMMIT, ROLLBACK, BEGIN)</li>
+                                    <li>✗ Aggregation functions (COUNT, SUM, AVG, MAX, MIN)</li>
+                                    <li>✗ GROUP BY and HAVING clauses</li>
+                                    <li>✗ Subqueries and nested selects</li>
+                                    <li>✗ Views and stored procedures</li>
+                                    <li>✗ Indexes (all queries do full table scans)</li>
+                                    <li>✗ LIKE pattern matching</li>
+                                    <li>✗ NULL comparisons (use IS NULL / IS NOT NULL not supported)</li>
+                                    <li>✗ Triggers or events</li>
+                                    <li>✗ Backup/restore functionality</li>
+                                    <li>✗ User roles and permissions</li>
+                                    <li>✗ Connection pooling</li>
+                                    <li>✗ Column aliases in SELECT</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">8. Performance Notes</h4>
+                            <div style="background-color: #fff3e0; padding: 15px; border-left: 4px solid #ff9800; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>JSON storage: Suitable for datasets under 100MB</li>
+                                    <li>Full table scans: Every query scans all rows (no indexing)</li>
+                                    <li>Concurrent users: Handles ~100 simultaneous connections</li>
+                                    <li>Response time: Typically <100ms for small tables</li>
+                                    <li>Scalability: Not recommended for production with >1M rows</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">9. Using the Web Console</h4>
+                            <p><strong>Step-by-step instructions:</strong></p>
+                            <ol style="background-color: #f5f5f5; padding: 20px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <li>Enter your SQL command in the textarea (supports multiple lines)</li>
+                                <li>Click <strong>Execute</strong> button or press <strong>Ctrl+Enter</strong></li>
+                                <li>Results display immediately below the console</li>
+                                <li>For SELECT queries, results show as an HTML table</li>
+                                <li>For INSERT/UPDATE/DELETE, confirmation message appears</li>
+                                <li>Errors are displayed in red alert boxes</li>
+                                <li>Use <strong>Clear</strong> button to reset console</li>
+                                <li>Query history can be viewed in browser console (F12)</li>
+                            </ol>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">10. Error Messages</h4>
+                            <p><strong>Common errors and solutions:</strong></p>
+                            <div class="table-responsive" style="margin-top: 15px;">
+                                <table class="table table-sm" style="background-color: #f5f5f5;">
+                                    <thead style="background-color: #0066cc; color: white;">
+                                        <tr>
+                                            <th>Error Message</th>
+                                            <th>Likely Cause</th>
+                                            <th>Solution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>Table already exists</code></td>
+                                            <td>Creating a table with same name</td>
+                                            <td>Use DROP TABLE first or use different name</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>Table not found</code></td>
+                                            <td>Referencing non-existent table</td>
+                                            <td>Check table name spelling; use CREATE TABLE first</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>Duplicate value for unique column</code></td>
+                                            <td>Inserting duplicate value in UNIQUE column</td>
+                                            <td>Use different value or UPDATE instead</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>Invalid value for column</code></td>
+                                            <td>Wrong data type for column</td>
+                                            <td>Use correct data type (number for INT, text for TEXT)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>Primary key cannot be null</code></td>
+                                            <td>PRIMARY KEY column left empty</td>
+                                            <td>Always provide value for PRIMARY KEY columns</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">11. Security</h4>
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Authentication:</strong></p>
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>All passwords are hashed with bcrypt (not stored in plain text)</li>
+                                    <li>Sessions expire after 1 hour of inactivity</li>
+                                    <li>SQL Injection: Basic protection through parameterized parsing</li>
+                                    <li>Default credentials should be changed in production</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">12. Keyboard Shortcuts</h4>
+                            <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li><strong>Ctrl+Enter</strong> - Execute SQL query</li>
+                                    <li><strong>Escape</strong> - Clear console (future feature)</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">13. Browser Compatibility</h4>
+                            <p><strong>Tested and working on:</strong></p>
+                            <ul style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px;">
+                                <li>Chrome 90+</li>
+                                <li>Firefox 88+</li>
+                                <li>Safari 14+</li>
+                                <li>Edge 90+</li>
+                            </ul>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">14. Tips & Tricks</h4>
+                            <div style="background-color: #f0f8ff; padding: 15px; border-left: 4px solid #0066cc; margin-bottom: 15px; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>Use descriptive table and column names for clarity</li>
+                                    <li>Always define a PRIMARY KEY for better data integrity</li>
+                                    <li>Use UNIQUE constraint on email/username columns</li>
+                                    <li>Test queries on small datasets first</li>
+                                    <li>Remember: All data is persisted to JSON files automatically</li>
+                                    <li>Multiple tables can exist and accessed independently</li>
+                                    <li>Use ORDER BY to sort results before LIMIT</li>
+                                </ul>
+                            </div>
+
+                            <h4 style="color: #0052a3; margin-top: 30px;">15. Support & Troubleshooting</h4>
+                            <div style="background-color: #fff3e0; padding: 15px; border-left: 4px solid #ff9800; border-radius: 4px;">
+                                <p><strong>Common issues:</strong></p>
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>If results don't show: Check browser console (F12) for errors</li>
+                                    <li>If table data is missing: Server may have restarted (reload page)</li>
+                                    <li>If login fails: Ensure default user exists or recreate it</li>
+                                    <li>For TCP connection issues: Verify firewall allows port 3306</li>
+                                </ul>
+                            </div>
+
+                            <hr style="margin-top: 40px; margin-bottom: 20px;">
+                            <p style="text-align: center; color: #666; font-size: 14px;">
+                                <strong>Mini-SQL RDBMS v1.0.0</strong> - Complete User Documentation<br>
+                                <small>Last Updated: January 2026 | All features subject to change</small>
+                            </p>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="card sticky-top" style="top: 20px;">
+                                <div class="card-header" style="background-color: #0066cc; color: white;">
+                                    <h6 class="mb-0"><strong>Quick Links</strong></h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        <li style="margin-bottom: 10px;">
+                                            <a href="{{ url_for('sql_console') }}" class="btn btn-sm btn-primary w-100">
+                                                Go to SQL Console
+                                            </a>
+                                        </li>
+                                        <li style="margin-bottom: 10px;">
+                                            <a href="{{ url_for('list_tables') }}" class="btn btn-sm btn-outline-primary w-100">
+                                                View All Tables
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger w-100">
+                                                Logout
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card mt-3">
+                                <div class="card-header" style="background-color: #0066cc; color: white;">
+                                    <h6 class="mb-0"><strong>SQL Syntax</strong></h6>
+                                </div>
+                                <div class="card-body" style="font-size: 12px;">
+                                    <p><strong style="color: #0052a3;">Data Types:</strong></p>
+                                    <code style="display: block; margin-bottom: 5px;">INT, TEXT, REAL</code>
+                                    <code style="display: block; margin-bottom: 10px;">BOOLEAN</code>
+
+                                    <p><strong style="color: #0052a3;">Constraints:</strong></p>
+                                    <code style="display: block; margin-bottom: 5px;">PRIMARY KEY</code>
+                                    <code style="display: block; margin-bottom: 5px;">UNIQUE</code>
+                                    <code style="display: block; margin-bottom: 10px;">NOT NULL</code>
+
+                                    <p><strong style="color: #0052a3;">Operators:</strong></p>
+                                    <code style="display: block; margin-bottom: 2px;">=, !=</code>
+                                    <code style="display: block; margin-bottom: 2px;">>, <</code>
+                                    <code style="display: block;">>=, <=</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

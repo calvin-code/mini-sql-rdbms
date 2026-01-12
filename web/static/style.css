@@ -1,0 +1,578 @@
+/* ====================================
+   GLOBAL STYLES - Mobile First Design
+   ==================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+    color: #333;
+    line-height: 1.6;
+}
+
+main {
+    flex-grow: 1;
+    padding-bottom: 2rem;
+}
+
+/* ====================================
+   NAVBAR STYLES
+   ==================================== */
+
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.navbar-brand i {
+    font-size: 1.5rem;
+}
+
+/* ====================================
+   CARD STYLES
+   ==================================== */
+
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(30, 60, 114, 0.12) !important;
+}
+
+.card-header {
+    border: none;
+    font-weight: 600;
+    padding: 1rem;
+    font-size: 0.95rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+/* ====================================
+   FORM STYLES
+   ==================================== */
+
+.form-control,
+.form-select {
+    border: 1px solid #e0e4e8;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #0099cc;
+    box-shadow: 0 0 0 0.2rem rgba(0, 153, 204, 0.1);
+    outline: none;
+}
+
+.input-group-text {
+    border: 1px solid #e0e4e8;
+    border-radius: 8px;
+}
+
+.input-group .form-control {
+    border-radius: 0 8px 8px 0;
+}
+
+label {
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+/* ====================================
+   BUTTON STYLES
+   ==================================== */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    transition: all 0.2s ease;
+    border: none;
+    text-decoration: none !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0099cc 0%, #0077aa 100%);
+    box-shadow: 0 4px 12px rgba(0, 153, 204, 0.2);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 153, 204, 0.3);
+    background: linear-gradient(135deg, #0088bb 0%, #0066aa 100%);
+    color: white;
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #0099cc 0%, #0077aa 100%);
+    box-shadow: 0 4px 12px rgba(0, 153, 204, 0.2);
+}
+
+.btn-info:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #0088bb 0%, #0066aa 100%);
+}
+
+.btn-outline-info {
+    color: #0099cc;
+    border-color: #0099cc;
+}
+
+.btn-outline-info:hover {
+    background-color: #0099cc;
+    border-color: #0099cc;
+    color: white;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.875rem;
+}
+
+.btn-light:hover {
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* ====================================
+   TABLE STYLES
+   ==================================== */
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    border-bottom: 2px solid #0099cc;
+    color: #0077aa;
+    font-weight: 600;
+    background-color: #f0f8ff;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    padding: 0.75rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* ====================================
+   ALERT STYLES
+   ==================================== */
+
+.alert {
+    border: none;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+/* ====================================
+   FOOTER STYLES
+   ==================================== */
+
+footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    margin-top: auto;
+}
+
+/* ====================================
+   MOBILE RESPONSIVE STYLES
+   ==================================== */
+
+/* Extra Small Devices (up to 300px) */
+@media (max-width: 300px) {
+    body {
+        font-size: 13px;
+    }
+
+    .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .navbar-brand i {
+        font-size: 1.25rem;
+    }
+
+    .card-body,
+    .card-header {
+        padding: 0.75rem;
+    }
+
+    .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-sm {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+
+    h1 {
+        font-size: 1.25rem !important;
+    }
+
+    h2 {
+        font-size: 1.1rem !important;
+    }
+
+    .form-control,
+    .form-select {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .container-fluid {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    textarea {
+        min-height: 100px !important;
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .table thead th {
+        padding: 0.5rem 0.25rem;
+    }
+
+    .table tbody td {
+        padding: 0.5rem 0.25rem;
+    }
+
+    .d-none {
+        display: none !important;
+    }
+
+    .flex-wrap {
+        flex-wrap: wrap;
+    }
+
+    .gap-2 {
+        gap: 0.5rem;
+    }
+
+    .px-3 {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+}
+
+/* Small Devices (301px to 576px) */
+@media (min-width: 301px) and (max-width: 576px) {
+    body {
+        font-size: 14px;
+    }
+
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .btn {
+        padding: 0.55rem 1rem;
+    }
+
+    h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .container-fluid {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    textarea {
+        min-height: 120px;
+    }
+}
+
+/* Medium Devices (577px to 992px) */
+@media (min-width: 577px) {
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .btn {
+        padding: 0.6rem 1.3rem;
+    }
+
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    textarea {
+        min-height: 150px;
+    }
+}
+
+/* Large Devices (993px and up) */
+@media (min-width: 993px) {
+    .card-body {
+        padding: 2rem;
+    }
+
+    .container-fluid {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    textarea {
+        min-height: 200px;
+    }
+}
+
+/* ====================================
+   UTILITY CLASSES
+   ==================================== */
+
+.min-vh-100 {
+    min-height: 100vh;
+}
+
+.bg-gradient {
+    background-attachment: fixed;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.shadow-custom {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Smooth Transitions */
+* {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Print Styles */
+@media print {
+    body {
+        background: white;
+    }
+
+    .navbar,
+    footer,
+    .btn {
+        display: none;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+}
+
+.btn-primary {
+    transition: all 0.2s ease;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    font-weight: 600;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+
+.btn-light {
+    font-weight: 600;
+}
+
+.table {
+    margin-bottom: 0;
+    background-color: white;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #0066cc;
+    padding: 12px;
+    font-weight: 700;
+    color: #0066cc;
+}
+
+.table tbody td {
+    padding: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.table tbody tr:hover {
+    background-color: #f0f8ff;
+}
+
+.table-responsive {
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+    overflow: hidden;
+}
+
+.alert {
+    border-radius: 6px;
+    border: 1px solid transparent;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+code {
+    font-size: 12px;
+    word-break: break-all;
+}
+
+footer {
+    border-top: 1px solid #e0e0e0;
+    background-color: #f8f9fa;
+}
+
+footer p {
+    color: #666;
+    font-size: 13px;
+}
+
+.spinner-border {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+}
+
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .card {
+        margin-bottom: 15px;
+    }
+
+    .btn {
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+
+    .table thead th {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .table tbody td {
+        font-size: 12px;
+        padding: 8px;
+    }
+}
