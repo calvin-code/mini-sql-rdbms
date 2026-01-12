@@ -1,4 +1,4 @@
-# Mini-SQL RDBMS - Production-Ready MySQL-Style Database System
+# Mini-SQL RDBMS
 
 A lightweight, fully-functional relational database management system built with Python. Execute SQL queries through a modern web GUI, CLI REPL, or direct TCP connections. Perfect for learning, testing, or embedding in applications.
 
@@ -122,7 +122,6 @@ mini-sql-rdbms/
 │
 ├── requirements.txt               # Python dependencies
 ├── README.md                      # This file
-├── SECURITY_AND_PERSISTENCE.md   # Security architecture guide
 └── .gitignore                     # Git configuration
 ```
 
@@ -428,7 +427,6 @@ GET  /docs          - Documentation page
 - No password logging
 - Audit trail (login timestamps)
 
-For detailed security documentation, see [SECURITY_AND_PERSISTENCE.md](SECURITY_AND_PERSISTENCE.md)
 
 ## Data Persistence
 
@@ -624,15 +622,13 @@ A: Yes. The server handles 50-100 concurrent connections with session isolation.
 
 For issues, questions, or suggestions:
 1. Check the in-app documentation (/docs)
-2. Review SECURITY_AND_PERSISTENCE.md
-3. Check troubleshooting section above
-4. Review code comments in source files
+2. Check troubleshooting section above
+3. Review code comments in source files
 
 ---
 
 **Version**: 1.0.0
 **Last Updated**: January 2026
-**Status**: Production Ready
 
 ## License
 
