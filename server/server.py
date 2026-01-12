@@ -321,3 +321,4 @@ Available commands:
 def start_tcp_server(db_manager: DatabaseManager, auth: AuthManager, persistence: Persistence,
                      host: str = "0.0.0.0", port: int = 3306):
     server = TCPServer(db_manager, auth, persistence, host, port)
+    server.start()

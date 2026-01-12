@@ -138,6 +138,8 @@ def register_routes(app, db_manager, auth, parser, persistence):
                 return _handle_update(db, parsed, persistence, db_manager)
             elif command == "DELETE":
                 return _handle_delete(db, parsed, persistence, db_manager)
+            elif command == "DESCRIBE":
+                return _handle_describe(db_manager, parsed)
             else:
                 return jsonify({"success": False, "error": f"Unsupported command: {command}"})
 
@@ -326,6 +328,40 @@ def _handle_delete(db, parsed, persistence, db_manager):
     return jsonify({
         "success": success,
         "message": f"{count} rows deleted" if success else "Delete failed"
+    })
+
+
+def _handle_describe(db_manager, parsed):
+    """Handle DESCRIBE command - show table structure"""
+    if not db_manager.current_db:
+        return jsonify({"success": False, "error": "No database selected"})
+    
+    table_name = parsed["table_name"]
+    db = db_manager.get_database(db_manager.current_db)
+    if not db:
+        return jsonify({"success": False, "error": f"Database {db_manager.current_db} not found"})
+    
+    table = db.get_table(table_name)
+    if not table:
+        return jsonify({"success": False, "error": f"Table {table_name} not found"})
+    
+    # Build MySQL-style DESCRIBE output
+    columns = []
+    for col_name, col_def in table.columns.items():
+        col_info = {
+            "Field": col_name,
+            "Type": col_def.data_type.upper(),
+            "Null": "NO" if col_def.not_null else "YES",
+            "Key": "PRI" if col_def.primary_key else "",
+            "Default": col_def.default_value if col_def.default_value is not None else None,
+            "Extra": "auto_increment" if col_def.auto_increment else ""
+        }
+        columns.append(col_info)
+    
+    return jsonify({
+        "success": True,
+        "message": f"Table {table_name} structure",
+        "data": columns
     })
 
 

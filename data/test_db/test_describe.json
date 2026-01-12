@@ -1,0 +1,27 @@
+{
+  "name": "test_describe",
+  "columns": [
+    {
+      "name": "id",
+      "data_type": "INT",
+      "primary_key": true,
+      "unique": false,
+      "nullable": true
+    },
+    {
+      "name": "name",
+      "data_type": "TEXT",
+      "primary_key": false,
+      "unique": false,
+      "nullable": false
+    },
+    {
+      "name": "age",
+      "data_type": "INT",
+      "primary_key": false,
+      "unique": false,
+      "nullable": true
+    }
+  ],
+  "rows": []
+}
