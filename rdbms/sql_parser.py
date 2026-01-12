@@ -42,6 +42,10 @@ class SQLParser:
             return self._parse_use()
         elif command == "SHOW":
             return self._parse_show()
+        elif command == "DESCRIBE":
+            return self._parse_describe()
+        elif command == "DESC":
+            return self._parse_describe()
         else:
             return None, {"error": f"Unknown command: {command}"}
 
@@ -375,3 +379,13 @@ class SQLParser:
             return "SHOW", {"type": "TABLES"}
         else:
             return None, {"error": f"Invalid SHOW command: {what}"}
+
+    def _parse_describe(self) -> Tuple[str, Dict]:
+        """Parse DESCRIBE table_name or DESC table_name - shows table structure"""
+        self._consume()  # consume DESCRIBE or DESC
+        
+        table_name = self._consume()
+        if not table_name:
+            return None, {"error": "Expected table name after DESCRIBE"}
+        
+        return "DESCRIBE", {"table_name": table_name}

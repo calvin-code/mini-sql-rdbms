@@ -26,82 +26,135 @@
     </div>
 
     <!-- SQL Editor Card -->
-    <div class="row mb-4" style="width: 100%; max-width: 1000px;">
+    <div class="row mb-4" style="width: 100%; max-width: 1200px;">
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header" style="background: linear-gradient(135deg, #0088cc 0%, #0099dd 100%);">
                     <h5 class="mb-0 text-white fw-bold">
-                        <i class="fas fa-code me-2"></i>Write Query
+                        <i class="fas fa-code me-2"></i>SQL Query Editor
                     </h5>
                 </div>
 
                 <div class="card-body p-3 p-sm-4">
-                    <textarea class="form-control mb-3" id="sqlInput" rows="6" 
-                              placeholder="Enter SQL query..."
-                              style="font-family: 'Courier New', monospace; resize: vertical; min-height: 150px; border: 2px solid #0099cc;"></textarea>
-
-                    <div class="d-flex gap-2 flex-wrap justify-content-center">
-                        <button class="btn fw-bold text-white" id="executeBtn" style="background: linear-gradient(135deg, #0099cc 0%, #0077aa 100%); border: none; text-decoration: none; cursor: pointer;">
-                            <i class="fas fa-play me-2"></i>Execute
+                    <!-- Editor Controls -->
+                    <div class="d-flex gap-2 flex-wrap justify-content-center mb-3">
+                        <button class="btn fw-bold text-white" id="runAllBtn" style="background: linear-gradient(135deg, #0099cc 0%, #0077aa 100%); border: none; cursor: pointer;">
+                            <i class="fas fa-play me-2"></i>Run All
                         </button>
-                        <button class="btn fw-bold" id="clearBtn" style="background-color: #f0f8ff; border: 2px solid #0099cc; color: #0077aa; text-decoration: none; cursor: pointer;">
+                        <button class="btn fw-bold text-white" id="runLineBtn" style="background: linear-gradient(135deg, #00aa99 0%, #008877 100%); border: none; cursor: pointer;">
+                            <i class="fas fa-arrow-right me-2"></i>Run Line
+                        </button>
+                        <button class="btn fw-bold text-white" id="runSelectionBtn" style="background: linear-gradient(135deg, #aa9900 0%, #886600 100%); border: none; cursor: pointer;">
+                            <i class="fas fa-highlighter me-2"></i>Run Selection
+                        </button>
+                        <button class="btn fw-bold" id="clearBtn" style="background-color: #f0f8ff; border: 2px solid #0099cc; color: #0077aa; cursor: pointer;">
                             <i class="fas fa-trash me-2"></i>Clear
                         </button>
-                        <button class="btn fw-bold" id="historyBtn" style="background-color: #f0f8ff; border: 2px solid #0099cc; color: #0077aa; text-decoration: none; cursor: pointer;">
+                        <button class="btn fw-bold" id="historyBtn" style="background-color: #f0f8ff; border: 2px solid #0099cc; color: #0077aa; cursor: pointer;">
                             <i class="fas fa-history me-2"></i>History
                         </button>
+                    </div>
+
+                    <!-- Code Editor with Line Numbers -->
+                    <div style="display: flex; border: 2px solid #0099cc; border-radius: 8px; overflow: hidden; background: white;">
+                        <!-- Line Numbers -->
+                        <div id="lineNumbers" style="background: #f5f5f5; color: #999; padding: 1rem 0.75rem; text-align: right; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; border-right: 1px solid #ddd; user-select: none; min-width: 50px; white-space: pre;">1</div>
+                        <!-- Textarea -->
+                        <textarea id="sqlInput" style="flex: 1; font-family: 'Courier New', monospace; font-size: 14px; border: none; resize: vertical; min-height: 300px; padding: 1rem; line-height: 1.6; outline: none;" placeholder="Write your SQL here... (Supports multiple queries)&#10;Example:&#10;CREATE TABLE users (id INT PRIMARY KEY, name TEXT);&#10;INSERT INTO users VALUES (1, 'Alice');&#10;SELECT * FROM users;"></textarea>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Results Section -->
-    <div class="row" style="width: 100%; max-width: 1000px;">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header" style="background: linear-gradient(135deg, #0088cc 0%, #0099dd 100%);">
-                    <h5 class="mb-0 text-white fw-bold">
-                        <i class="fas fa-table me-2"></i>Results
-                    </h5>
-                </div>
-                <div class="card-body p-3" id="resultsContainer">
-                    <p class="text-muted text-center">Execute a query to see results here...</p>
-                </div>
+        <!-- Results Section -->
+        <div style="background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 153, 204, 0.15); overflow: hidden; width: 100%; max-width: 1200px;">
+            <div style="background: linear-gradient(135deg, #0088cc 0%, #0099dd 100%); padding: 1rem; color: white; font-weight: bold;">
+                <i class="fas fa-table me-2"></i>Results
+            </div>
+            <div style="padding: 1.5rem;" id="resultsContainer">
+                <p style="color: #999; text-align: center;">Execute a query to see results here...</p>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+let currentLineNumber = 1;
+
+function updateLineNumbers() {
+    const textarea = document.getElementById('sqlInput');
+    const lines = textarea.value.split('\n').length;
+    let lineNumbers = '';
+    for (let i = 1; i <= lines; i++) {
+        lineNumbers += i + '\n';
+    }
+    document.getElementById('lineNumbers').textContent = lineNumbers;
+}
+
+function getCurrentLineNumber() {
+    const textarea = document.getElementById('sqlInput');
+    const text = textarea.value.substring(0, textarea.selectionStart);
+    return text.split('\n').length;
+}
+
+function getCurrentLine() {
+    const textarea = document.getElementById('sqlInput');
+    const lines = textarea.value.split('\n');
+    const lineNum = getCurrentLineNumber() - 1;
+    return lines[lineNum] || '';
+}
+
+function getSelectedText() {
+    const textarea = document.getElementById('sqlInput');
+    return textarea.value.substring(textarea.selectionStart, textarea.selectionEnd).trim();
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-    const executeBtn = document.getElementById('executeBtn');
+    const textarea = document.getElementById('sqlInput');
     const clearBtn = document.getElementById('clearBtn');
     const historyBtn = document.getElementById('historyBtn');
     const showDbBtn = document.getElementById('showDbBtn');
     const showTablesBtn = document.getElementById('showTablesBtn');
-    const sqlInput = document.getElementById('sqlInput');
+    const runAllBtn = document.getElementById('runAllBtn');
+    const runLineBtn = document.getElementById('runLineBtn');
+    const runSelectionBtn = document.getElementById('runSelectionBtn');
 
-    executeBtn.addEventListener('click', executeSql);
+    // Update line numbers on input
+    textarea.addEventListener('input', updateLineNumbers);
+    textarea.addEventListener('keydown', function(e) {
+        updateLineNumbers();
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            executeSql(textarea.value.trim());
+        }
+    });
+
+    // Event listeners
+    runAllBtn.addEventListener('click', () => executeSql(textarea.value.trim()));
+    runLineBtn.addEventListener('click', () => {
+        const line = getCurrentLine().trim();
+        if (line) executeSql(line);
+    });
+    runSelectionBtn.addEventListener('click', () => {
+        const selected = getSelectedText();
+        if (selected) executeSql(selected);
+        else executeSql(textarea.value.trim());
+    });
     clearBtn.addEventListener('click', clearConsole);
     historyBtn.addEventListener('click', showQueryHistory);
     showDbBtn.addEventListener('click', showDatabases);
     showTablesBtn.addEventListener('click', showTables);
 
-    sqlInput.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            executeSql();
-        }
-    });
+    updateLineNumbers();
+    loadQueryHistory();
 });
 
-async function executeSql() {
-    const sql = document.getElementById('sqlInput').value.trim();
-    if (!sql) return;
+async function executeSql(sql) {
+    if (!sql.trim()) return;
 
     const resultsContainer = document.getElementById('resultsContainer');
-    resultsContainer.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Executing...</p>';
+    resultsContainer.innerHTML = '<p style="text-align: center;"><i class="fas fa-spinner fa-spin me-2"></i>Executing...</p>';
 
     try {
         const response = await fetch('/execute', {
@@ -114,11 +167,8 @@ async function executeSql() {
         saveToHistory(sql);
 
         if (data.success) {
-            if (data.columns && data.data) {
-                // Handle both 'rows' and 'data' keys for backwards compatibility
+            if (data.columns && (data.data || data.rows)) {
                 displayTable(data.columns, data.data || data.rows);
-            } else if (data.columns && data.rows) {
-                displayTable(data.columns, data.rows);
             } else if (data.message) {
                 showNotification(data.message, 'success');
             } else {
@@ -133,28 +183,33 @@ async function executeSql() {
 }
 
 function displayTable(columns, rows) {
-    let html = '<div class="table-responsive">';
-    html += '<table class="table table-sm table-striped table-hover mb-0">';
-    html += '<thead style="background-color: #e6f3ff; border-bottom: 2px solid #0099cc;"><tr>';
+    if (!Array.isArray(rows)) rows = [];
+    
+    let html = '<div style="overflow-x: auto;"><table style="width: 100%; border-collapse: collapse;">';
+    html += '<thead><tr style="background-color: #e6f3ff; border-bottom: 2px solid #0099cc;">';
     
     columns.forEach(col => {
-        html += '<th style="color: #0077aa; font-weight: bold;">' + escapeHtml(col) + '</th>';
+        html += '<th style="padding: 0.75rem; text-align: left; color: #0077aa; font-weight: bold;">' + escapeHtml(col) + '</th>';
     });
     
     html += '</tr></thead><tbody>';
     
-    rows.forEach(row => {
-        html += '<tr>';
-        columns.forEach(col => {
-            const value = row[col];
-            const displayValue = value === null ? '<span class="badge" style="background-color: #0099cc;">NULL</span>' : escapeHtml(String(value));
-            html += '<td>' + displayValue + '</td>';
+    if (rows.length === 0) {
+        html += '<tr><td colspan="' + columns.length + '" style="padding: 1rem; text-align: center; color: #999;">No rows returned</td></tr>';
+    } else {
+        rows.forEach(row => {
+            html += '<tr style="border-bottom: 1px solid #ddd;">';
+            columns.forEach(col => {
+                const value = row[col];
+                const displayValue = value === null ? '<span style="background-color: #0099cc; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">NULL</span>' : escapeHtml(String(value));
+                html += '<td style="padding: 0.75rem;">' + displayValue + '</td>';
+            });
+            html += '</tr>';
         });
-        html += '</tr>';
-    });
+    }
     
     html += '</tbody></table></div>';
-    html += '<p class="mt-3 text-muted"><small><strong>' + rows.length + '</strong> row(s) returned</small></p>';
+    html += '<p style="margin-top: 1rem; color: #666;"><strong>' + rows.length + '</strong> row(s) returned</p>';
 
     document.getElementById('resultsContainer').innerHTML = html;
 }
@@ -163,19 +218,20 @@ function showNotification(message, type) {
     const container = document.getElementById('resultsContainer');
     const bgColor = type === 'success' ? '#d4edda' : '#f8d7da';
     const borderColor = type === 'success' ? '#28a745' : '#dc3545';
+    const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
     
     container.innerHTML = `
-        <div class="alert alert-${type} alert-dismissible fade show" role="alert" style="border-left: 4px solid ${borderColor};">
-            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        <div style="background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1rem; border-radius: 4px;">
+            <i class="fas fa-${icon} me-2"></i>
             <strong>${type === 'success' ? 'Success!' : 'Error!'}</strong> ${escapeHtml(message)}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     `;
 }
 
 function clearConsole() {
     document.getElementById('sqlInput').value = '';
-    document.getElementById('resultsContainer').innerHTML = '<p class="text-muted text-center">Execute a query to see results here...</p>';
+    document.getElementById('resultsContainer').innerHTML = '<p style="color: #999; text-align: center;">Execute a query to see results here...</p>';
+    updateLineNumbers();
     document.getElementById('sqlInput').focus();
 }
 
@@ -186,10 +242,10 @@ function showQueryHistory() {
         return;
     }
 
-    let html = '<div class="list-group">';
+    let html = '<div style="display: flex; flex-direction: column; gap: 0.5rem;">';
     history.forEach((query, index) => {
-        html += `<button type="button" class="list-group-item list-group-item-action" onclick="loadFromHistory(${index})" style="text-align: left; border-left: 3px solid #0099cc;">
-                    <small>${escapeHtml(query.substring(0, 70))}</small>
+        html += `<button type="button" style="padding: 0.75rem; text-align: left; border: 1px solid #0099cc; background: white; color: #0077aa; border-radius: 4px; cursor: pointer; font-size: 0.9rem;" onclick="loadFromHistory(${index})">
+                    ${escapeHtml(query.substring(0, 80))}${query.length > 80 ? '...' : ''}
                 </button>`;
     });
     html += '</div>';
@@ -200,6 +256,7 @@ function showQueryHistory() {
 function loadFromHistory(index) {
     const history = JSON.parse(localStorage.getItem('sqlHistory') || '[]');
     document.getElementById('sqlInput').value = history[index];
+    updateLineNumbers();
     document.getElementById('sqlInput').focus();
 }
 
@@ -211,48 +268,16 @@ function saveToHistory(sql) {
     localStorage.setItem('sqlHistory', JSON.stringify(history));
 }
 
+function loadQueryHistory() {
+    const history = JSON.parse(localStorage.getItem('sqlHistory') || '[]');
+}
+
 async function showDatabases() {
-    const resultsContainer = document.getElementById('resultsContainer');
-    resultsContainer.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</p>';
-
-    try {
-        const response = await fetch('/execute', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sql: 'SHOW DATABASES' })
-        });
-
-        const data = await response.json();
-        if (data.success && data.columns && data.rows) {
-            displayTable(data.columns, data.rows);
-        } else {
-            showNotification('Failed to load databases', 'danger');
-        }
-    } catch (error) {
-        showNotification('Error: ' + error.message, 'danger');
-    }
+    executeSql('SHOW DATABASES');
 }
 
 async function showTables() {
-    const resultsContainer = document.getElementById('resultsContainer');
-    resultsContainer.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</p>';
-
-    try {
-        const response = await fetch('/execute', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sql: 'SHOW TABLES' })
-        });
-
-        const data = await response.json();
-        if (data.success && data.columns && data.rows) {
-            displayTable(data.columns, data.rows);
-        } else {
-            showNotification('Failed to load tables', 'danger');
-        }
-    } catch (error) {
-        showNotification('Error: ' + error.message, 'danger');
-    }
+    executeSql('SHOW TABLES');
 }
 
 function escapeHtml(text) {
