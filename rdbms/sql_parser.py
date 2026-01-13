@@ -214,7 +214,7 @@ class SQLParser:
             self._consume()
             columns = None
         else:
-            while self._peek() and self._peek().upper() != "FROM":
+            while self._peek() and self._peek().upper() not in ("FROM", "WHERE", "ORDER", "LIMIT"):
                 col = self._consume()
                 columns.append(col)
                 if self._peek() == ",":
@@ -224,6 +224,11 @@ class SQLParser:
             return None, {"error": "Expected FROM in SELECT"}
 
         table_name = self._consume()
+        
+        # Parse JOIN if present
+        join_clause = None
+        if self._peek() and self._peek().upper() in ("JOIN", "INNER", "LEFT", "RIGHT", "CROSS"):
+            join_clause = self._parse_join()
 
         where_condition = None
         if self._peek() and self._peek().upper() == "WHERE":
@@ -244,6 +249,7 @@ class SQLParser:
         return "SELECT", {
             "columns": columns,
             "table_name": table_name,
+            "join": join_clause,
             "where": where_condition,
             "order_by": order_by,
             "limit": limit
@@ -389,3 +395,33 @@ class SQLParser:
             return None, {"error": "Expected table name after DESCRIBE"}
         
         return "DESCRIBE", {"table_name": table_name}
+
+    def _parse_join(self) -> Dict:
+        """Parse JOIN clause: [INNER|LEFT|RIGHT|CROSS] JOIN table ON condition"""
+        join_type = "INNER"
+        
+        if self._peek() and self._peek().upper() in ("INNER", "LEFT", "RIGHT", "CROSS"):
+            join_type = self._consume().upper()
+        
+        if not self._expect("JOIN"):
+            return None
+        
+        other_table = self._consume()
+        if not other_table:
+            return None
+        
+        if not self._expect("ON"):
+            return None
+        
+        # Parse ON condition: table1.col = table2.col
+        left_col = self._consume()  # could be table.col or col
+        if not self._expect("="):
+            return None
+        right_col = self._consume()  # could be table.col or col
+        
+        return {
+            "type": join_type,
+            "table": other_table,
+            "on_left": left_col,
+            "on_right": right_col
+        }

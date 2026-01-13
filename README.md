@@ -77,7 +77,7 @@ mini-sql-rdbms/
 │   ├── __init__.py                # Package initialization
 │   ├── database.py                # Data structures & operations
 │   │                              # - Column: Field with type & constraints
-│   │                              # - Table: CRUD operations
+│   │                              # - Table: Row operations
 │   │                              # - Database: Schema management
 │   ├── auth.py                    # Authentication & RBAC
 │   │                              # - User: Credentials & metadata
@@ -303,6 +303,166 @@ DROP TABLE users;
 DROP TABLE products;
 ```
 
+## User Management System
+
+The application includes an advanced **User Management System** for capturing, storing, and managing user profile data in a table format. This is separate from the authentication system and provides a complete interface for managing user records.
+
+### Overview
+
+The User Management interface allows you to:
+- **Capture user data**: Collect comprehensive information including name, email, phone, job title, location, and bio
+- **View all users**: Display all user records in a sortable, searchable table
+- **Edit user records**: Update any user information with a modal form
+- **Search & filter**: Find users by name, email, or phone number
+- **Filter by job title**: Quickly locate users with specific job roles
+- **Delete users**: Remove user records with confirmation dialog
+- **Real-time persistence**: All data persists across browser sessions using localStorage
+
+### Accessing User Management
+
+1. **Login** to the application with your credentials
+2. Click the **Users** button in the navigation bar
+3. You'll be taken to the User Management dashboard
+
+### User Management Interface
+
+#### Add New User Form
+Located at the top of the page, the form captures the following fields:
+- **Full Name** - User's complete name (required)
+- **Email** - User's email address (required)
+- **Phone** - Contact phone number (optional)
+- **Job Title** - Current job position (optional)
+- **City** - User's city of residence (optional)
+- **Country** - User's country of residence (optional)
+- **Bio** - Short biography or notes (optional, 500 character limit)
+
+**To add a user:**
+1. Fill in the desired fields in the form
+2. Click "Add User" button
+3. Success message appears confirming the user was added
+4. The user automatically appears in the table below
+
+#### Users Table
+Displays all captured users with the following columns:
+- **ID** - Unique user identifier (auto-generated)
+- **Name** - User's full name
+- **Email** - User's email address
+- **Phone** - User's phone number
+- **Job** - User's job title
+- **Location** - City and country combined
+- **Actions** - Edit and Delete buttons
+
+**Table Features:**
+- **Sortable columns**: Click any column header to sort
+- **Real-time updates**: New users appear immediately
+- **User count badge**: Shows total number of users
+- **Responsive design**: Works on mobile and desktop
+
+#### Search & Filter
+
+**Search Bar:**
+- Search across name, email, and phone number fields
+- Real-time filtering as you type
+- Case-insensitive matching
+
+**Job Filter Dropdown:**
+- Shows all unique job titles from existing users
+- Select to filter table by job title
+- Shows count of users per job title
+
+#### Edit User Modal
+
+**To edit a user:**
+1. Click the **Edit** button in the Actions column
+2. Modal popup appears with pre-filled form
+3. Modify any fields you wish to change
+4. Click "Update User" to save changes
+5. Table updates immediately with new values
+
+#### Delete User
+
+**To delete a user:**
+1. Click the **Delete** button in the Actions column
+2. Confirmation dialog appears asking for confirmation
+3. Click "Yes, Delete" to confirm removal
+4. User is removed from table and localStorage
+5. "User deleted successfully" message appears
+
+### Data Storage
+
+The User Management System uses **browser localStorage** for data persistence:
+- Data is stored locally in your browser
+- Persists across page refreshes and browser sessions
+- Does NOT sync to the database server
+- Each browser/profile maintains separate data
+- Clear browser data to reset (not recommended)
+
+**Data stored per user:**
+```json
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1-555-0100",
+  "job": "Software Engineer",
+  "city": "San Francisco",
+  "country": "USA",
+  "bio": "Full-stack developer with 5 years experience",
+  "addedAt": 1699123456789
+}
+```
+
+### Workflow Examples
+
+#### Example 1: Building a Team Directory
+
+1. Go to Users management page
+2. Add team members one by one using the form
+3. Use the job filter to group by role
+4. Use search to quickly find team members
+5. All data persists when you refresh or return later
+
+#### Example 2: Updating User Information
+
+1. Find the user in the table using search
+2. Click the Edit button
+3. Update phone number, job title, or bio
+4. Click "Update User"
+5. Changes appear instantly in the table
+
+#### Example 3: Managing Duplicate Users
+
+1. Search for the duplicate user
+2. Click Delete button for duplicate entry
+3. Confirm deletion when prompted
+4. Only one record remains
+
+### Tips & Best Practices
+
+1. **Search before adding**: Use search to check if user already exists
+2. **Use consistent email format**: Makes searching easier
+3. **Descriptive bios**: Add notes about each user for team context
+4. **Regular review**: Periodically review user list for accuracy
+5. **Mobile friendly**: User management works great on phones and tablets
+
+### Troubleshooting User Management
+
+| Issue | Solution |
+|-------|----------|
+| Users disappear after closing browser | This is normal - data in localStorage is browser-specific. Clear browser cache to reset. |
+| Can't add user | Make sure Name and Email fields are filled (required fields) |
+| Search not finding users | Search is case-insensitive. Check spelling of name/email/phone |
+| Edit modal not opening | Click the Edit button again, try refreshing the page |
+| Delete not working | Confirm the deletion dialog appears and click "Yes, Delete" |
+
+### Data Export
+
+To export user data as JSON:
+1. Open Browser Developer Tools (F12)
+2. Go to Console tab
+3. Run: `copy(JSON.stringify(JSON.parse(localStorage.getItem('users')), null, 2))`
+4. Paste to a text file and save as .json
+
 ## Architecture
 
 ### Core Modules
@@ -358,7 +518,7 @@ DROP TABLE products;
 - Session timeout (1 hour)
 ```
 
-**web/routes.py** - API endpoints (8 routes)
+**web/routes.py** - API endpoints (9 routes)
 ```
 GET  /              - Redirect to login/console
 GET  /login         - Login page
@@ -366,6 +526,8 @@ POST /login         - Authenticate user
 GET  /logout        - Logout & clear session
 GET  /sql           - SQL console page
 POST /execute       - Execute SQL (RBAC checked)
+GET  /cli           - Web-based command line interface
+GET  /users         - User management dashboard
 GET  /tables        - List tables
 GET  /table/<name>  - Get table details
 GET  /docs          - Documentation page

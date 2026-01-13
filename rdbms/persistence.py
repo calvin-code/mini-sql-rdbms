@@ -131,5 +131,5 @@ class Persistence:
         users_file = os.path.join(self.DATA_DIR, "users.json")
 
         if not os.path.exists(users_file):
-            auth_manager.create_user("admin", "admin123")
+            auth_manager.create_user("admin", "admin123", "admin")
             self.save_users(auth_manager.get_all_users())

@@ -25,8 +25,14 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <div class="ms-auto d-flex gap-2 align-items-center">
+                    <a href="{{ url_for('users_management') }}" class="btn btn-sm btn-light">
+                        <i class="fas fa-users me-1"></i><span class="d-none d-sm-inline">Users</span>
+                    </a>
+                    <a href="{{ url_for('cli_interface') }}" class="btn btn-sm btn-light">
+                        <i class="fas fa-terminal me-1"></i><span class="d-none d-sm-inline">CLI</span>
+                    </a>
                     <a href="{{ url_for('sql_console') }}" class="btn btn-sm btn-light">
-                        <i class="fas fa-terminal me-1"></i><span class="d-none d-sm-inline">Console</span>
+                        <i class="fas fa-code me-1"></i><span class="d-none d-sm-inline">Editor</span>
                     </a>
                     <a href="{{ url_for('documentation') }}" class="btn btn-sm btn-light">
                         <i class="fas fa-question-circle me-1"></i><span class="d-none d-sm-inline">Help</span>

@@ -36,14 +36,14 @@ def main():
         print("Created default database")
     
     # Start TCP server in background thread
-    # tcp_thread = threading.Thread(
-    #     target=start_tcp_server,
-    #     args=(db_manager, auth, persistence),
-    #     kwargs={"host": "0.0.0.0", "port": 3306},
-    #     daemon=True
-    # )
-    # tcp_thread.start()
-    # print("TCP server started on 0.0.0.0:3306")
+    tcp_thread = threading.Thread(
+        target=start_tcp_server,
+        args=(db_manager, auth, persistence),
+        kwargs={"host": "0.0.0.0", "port": 3306},
+        daemon=True
+    )
+    tcp_thread.start()
+    print("TCP server started on 0.0.0.0:3306")
     
     # Create and start Flask web app
     flask_app = create_app(db_manager, auth, parser, persistence)

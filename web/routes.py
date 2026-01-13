@@ -1,6 +1,10 @@
 from flask import render_template, request, jsonify, session, redirect, url_for
 from functools import wraps
 import re
+from datetime import datetime, timedelta
+
+# Track login attempts for rate limiting
+_login_attempts = {}
 
 def sanitize_input(user_input):
     """Remove potentially dangerous characters"""
@@ -19,13 +23,43 @@ def prevent_sql_injection(sql):
             return False
     return True
 
+
+def log_audit_event(username, action, details, success=True):
+    """Log security audit events for compliance and monitoring"""
+    timestamp = datetime.now().isoformat()
+    status = "SUCCESS" if success else "FAILURE"
+    # This could be extended to write to actual audit logs
+    print(f"[AUDIT] {timestamp} | User: {username} | Action: {action} | Status: {status} | Details: {details}")
+
 def login_required(f):
+    """Decorator to require user authentication"""
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if "username" not in session:
             return redirect(url_for("login"))
         return f(*args, **kwargs)
     return decorated_function
+
+
+def admin_required(auth_manager):
+    """Decorator to require admin role for endpoint access"""
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if "username" not in session:
+                return redirect(url_for("login"))
+            
+            username = session.get("username")
+            user_role = auth_manager.get_user_role(username)
+            
+            if user_role != "admin":
+                if request.is_json:
+                    return jsonify({"success": False, "error": "Admin access required"}), 403
+                return redirect(url_for("login"))
+            
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
 
 
 def register_routes(app, db_manager, auth, parser, persistence):
@@ -42,12 +76,31 @@ def register_routes(app, db_manager, auth, parser, persistence):
         if request.method == "POST":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
+            
+            # Rate limiting: prevent brute force attacks
+            client_ip = request.remote_addr
+            now = datetime.now()
+            
+            if client_ip in _login_attempts:
+                attempts, last_attempt = _login_attempts[client_ip]
+                # Reset after 15 minutes
+                if now - last_attempt > timedelta(minutes=15):
+                    _login_attempts[client_ip] = (0, now)
+                elif attempts >= 5:
+                    return render_template("login.html", error="Too many login attempts. Please try again in 15 minutes.")
+                else:
+                    _login_attempts[client_ip] = (attempts + 1, now)
+            else:
+                _login_attempts[client_ip] = (1, now)
 
             if not username or not password:
                 return render_template("login.html", error="Username and password required")
 
             success, msg = auth.authenticate(username, password)
             if success:
+                # Clear login attempts on successful login
+                _login_attempts.pop(client_ip, None)
+                
                 session["username"] = sanitize_input(username)
                 session.permanent = True
                 app.permanent_session_lifetime = 3600
@@ -67,6 +120,16 @@ def register_routes(app, db_manager, auth, parser, persistence):
     @login_required
     def sql_console():
         return render_template("sql.html", username=session.get("username"))
+
+    @app.route("/cli")
+    @login_required
+    def cli_interface():
+        return render_template("cli.html", username=session.get("username"))
+
+    @app.route("/users")
+    @login_required
+    def users_management():
+        return render_template("users.html", username=session.get("username"))
 
     @app.route("/docs")
     @login_required
@@ -96,25 +159,36 @@ def register_routes(app, db_manager, auth, parser, persistence):
         data = request.get_json()
         sql = data.get("sql", "").strip()
         username = session.get("username")
+        
+        # Security: Validate session is valid (user still exists)
+        if not auth.user_exists(username):
+            session.pop("username", None)
+            log_audit_event(username, "EXECUTE_SQL", "Session invalid", success=False)
+            return jsonify({"success": False, "error": "Session invalid - user not found"}), 401
 
         if not sql:
             return jsonify({"success": False, "error": "Empty SQL statement"})
 
         if not prevent_sql_injection(sql):
+            log_audit_event(username, "EXECUTE_SQL", f"SQL injection detected: {sql[:100]}", success=False)
             return jsonify({"success": False, "error": "Suspicious SQL pattern detected"})
 
         try:
             command, parsed = parser.parse(sql)
 
             if command is None:
+                log_audit_event(username, "PARSE_SQL", f"Parse error: {sql[:100]}", success=False)
                 return jsonify({"success": False, "error": parsed.get("error", "Parse error")})
 
             # Handle database commands
             if command == "CREATE":
+                log_audit_event(username, "CREATE", parsed.get("type", "UNKNOWN"))
                 return _handle_create(db_manager, parsed, persistence, auth, username)
             elif command == "DROP":
+                log_audit_event(username, "DROP", parsed.get("type", "UNKNOWN"))
                 return _handle_drop(db_manager, parsed, persistence, auth, username)
             elif command == "USE":
+                log_audit_event(username, "USE_DB", parsed.get("database_name", "UNKNOWN"))
                 return _handle_use(db_manager, parsed)
             elif command == "SHOW":
                 return _handle_show(db_manager, parsed)
@@ -124,11 +198,16 @@ def register_routes(app, db_manager, auth, parser, persistence):
             if not db:
                 return jsonify({"success": False, "error": "No database selected. Use CREATE DATABASE or USE database first."})
 
-            # Check permissions for table operations
-            if command in ["CREATE", "DROP", "INSERT", "UPDATE", "DELETE"]:
+            # Authorization: only admins can modify data/schema or perform writes
+            if command in ["INSERT", "UPDATE", "DELETE"]:
                 user_role = auth.get_user_role(username)
                 if user_role != "admin":
-                    return jsonify({"success": False, "error": f"Permission denied for {command}"}), 403
+                    log_audit_event(username, "UNAUTHORIZED_" + command, "Non-admin attempted write operation", success=False)
+                    return jsonify({"success": False, "error": f"Permission denied: only admin can execute {command}"}), 403
+            
+            # Log write operations
+            if command in ["INSERT", "UPDATE", "DELETE"]:
+                log_audit_event(username, command, f"Table: {parsed.get('table_name', 'UNKNOWN')}")
 
             if command == "INSERT":
                 return _handle_insert(db, parsed, persistence, db_manager)
@@ -148,8 +227,13 @@ def register_routes(app, db_manager, auth, parser, persistence):
 
 
 def _handle_create(db_manager, parsed, persistence, auth, username):
-    """Handle CREATE DATABASE or CREATE TABLE"""
+    """Handle CREATE DATABASE or CREATE TABLE - ADMIN ONLY"""
     from rdbms import Column
+    
+    # Authorization check: only admins can create databases/tables
+    user_role = auth.get_user_role(username)
+    if user_role != "admin":
+        return jsonify({"success": False, "error": "Permission denied: only admin can create databases/tables"}), 403
     
     create_type = parsed.get("type")
     
@@ -189,7 +273,12 @@ def _handle_create(db_manager, parsed, persistence, auth, username):
 
 
 def _handle_drop(db_manager, parsed, persistence, auth, username):
-    """Handle DROP DATABASE or DROP TABLE"""
+    """Handle DROP DATABASE or DROP TABLE - ADMIN ONLY"""
+    # Authorization check: only admins can drop databases/tables
+    user_role = auth.get_user_role(username)
+    if user_role != "admin":
+        return jsonify({"success": False, "error": "Permission denied: only admin can drop databases/tables"}), 403
+    
     drop_type = parsed.get("type")
     
     if drop_type == "DATABASE":
@@ -268,16 +357,45 @@ def _handle_insert(db, parsed, persistence, db_manager):
 
 
 def _handle_select(db, parsed):
-    """Handle SELECT"""
+    """Handle SELECT with optional JOIN support"""
     table_name = parsed["table_name"]
     columns = parsed.get("columns")
     where = parsed.get("where")
     order_by = parsed.get("order_by")
     limit = parsed.get("limit")
+    join_clause = parsed.get("join")
     
     table = db.get_table(table_name)
     if not table:
         return jsonify({"success": False, "error": f"Table {table_name} not found"})
+    
+    # Handle JOIN if present
+    if join_clause:
+        other_table_name = join_clause.get("table")
+        other_table = db.get_table(other_table_name)
+        if not other_table:
+            return jsonify({"success": False, "error": f"Table {other_table_name} not found in JOIN"})
+        
+        on_left = join_clause.get("on_left")
+        on_right = join_clause.get("on_right")
+        join_type = join_clause.get("type", "INNER")
+        
+        # Parse table.column format if present
+        if "." in on_left:
+            _, on_left = on_left.split(".", 1)
+        if "." in on_right:
+            _, on_right = on_right.split(".", 1)
+        
+        result = table.join(other_table, (on_left, on_right), join_type)
+        col_names = columns if columns else list(result[0].keys()) if result else []
+        
+        return jsonify({
+            "success": True,
+            "columns": col_names,
+            "data": result,
+            "row_count": len(result),
+            "join_info": f"{join_type} JOIN {other_table_name} ON {on_left}={on_right}"
+        })
     
     result = table.select(columns, where, order_by, limit)
     col_names = columns if columns else table.column_order

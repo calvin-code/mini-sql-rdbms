@@ -237,7 +237,192 @@
                                 </ul>
                             </div>
 
-                            <h4 style="color: #0099cc; margin-top: 30px;">11. Error Messages</h4>
+                            <h4 style="color: #0099cc; margin-top: 30px;">11. User Management System</h4>
+                            <p>
+                                The User Management System allows you to capture, organize, and manage user profile data in a structured table format. 
+                                This is different from the authentication system (login/logout) and provides a complete interface for managing user information.
+                            </p>
+
+                            <p><strong style="color: #0077aa;">Accessing User Management:</strong></p>
+                            <ol style="background-color: #f5f5f5; padding: 20px; border-left: 4px solid #667eea; border-radius: 4px; margin-bottom: 15px;">
+                                <li>Log in to the application</li>
+                                <li>Click the <strong>Users</strong> button in the navigation bar at the top</li>
+                                <li>You will see the User Management dashboard</li>
+                            </ol>
+
+                            <p><strong style="color: #0077aa;">User Data Fields:</strong></p>
+                            <table class="table table-sm" style="background-color: #f5f5f5; margin-top: 10px;">
+                                <thead style="background-color: #667eea; color: white;">
+                                    <tr>
+                                        <th>Field Name</th>
+                                        <th>Description</th>
+                                        <th>Required?</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>Name</code></td>
+                                        <td>User's full name</td>
+                                        <td>Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Email</code></td>
+                                        <td>User's email address</td>
+                                        <td>Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Phone</code></td>
+                                        <td>User's contact phone number</td>
+                                        <td>No</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Job Title</code></td>
+                                        <td>User's job position or role</td>
+                                        <td>No</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>City</code></td>
+                                        <td>User's city of residence</td>
+                                        <td>No</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Country</code></td>
+                                        <td>User's country of residence</td>
+                                        <td>No</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Bio</code></td>
+                                        <td>Short biography or notes (max 500 characters)</td>
+                                        <td>No</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p style="margin-top: 15px;"><strong style="color: #0077aa;">Adding a New User:</strong></p>
+                            <ol style="background-color: #f0f8ff; padding: 20px; border-left: 4px solid #667eea; border-radius: 4px; margin-bottom: 15px;">
+                                <li>Fill in the <strong>Name</strong> field (required)</li>
+                                <li>Fill in the <strong>Email</strong> field (required)</li>
+                                <li>Optionally fill in Phone, Job Title, City, Country, and Bio</li>
+                                <li>Click the <strong>"Add User"</strong> button</li>
+                                <li>Success message appears and the user is added to the table below</li>
+                                <li>The user count badge updates automatically</li>
+                            </ol>
+
+                            <p><strong style="color: #0077aa;">Viewing All Users:</strong></p>
+                            <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #667eea; border-radius: 4px; margin-bottom: 15px;">
+                                <p>All users are displayed in a table below the form with columns:</p>
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li><strong>ID</strong> - Unique auto-generated user identifier</li>
+                                    <li><strong>Name</strong> - User's full name</li>
+                                    <li><strong>Email</strong> - User's email address</li>
+                                    <li><strong>Phone</strong> - Contact phone number</li>
+                                    <li><strong>Job</strong> - Job title or position</li>
+                                    <li><strong>Location</strong> - City and Country combined</li>
+                                    <li><strong>Actions</strong> - Edit and Delete buttons for each user</li>
+                                </ul>
+                                <p style="margin-top: 10px;"><em>Table features: Sortable columns, real-time updates, responsive on mobile and desktop</em></p>
+                            </div>
+
+                            <p><strong style="color: #0077aa;">Searching for Users:</strong></p>
+                            <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #667eea; border-radius: 4px; margin-bottom: 15px;">
+                                <p><strong>Search Bar (Top of Table):</strong></p>
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>Type in the search box to filter users in real-time</li>
+                                    <li>Searches across Name, Email, and Phone fields</li>
+                                    <li>Search is case-insensitive</li>
+                                    <li>Table updates as you type</li>
+                                </ul>
+                                <p style="margin-top: 10px;"><strong>Job Filter Dropdown:</strong></p>
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>Click the dropdown to see all unique job titles</li>
+                                    <li>Select a job title to filter the table</li>
+                                    <li>Shows count of users per job title</li>
+                                </ul>
+                            </div>
+
+                            <p><strong style="color: #0077aa;">Editing a User:</strong></p>
+                            <ol style="background-color: #f0f8ff; padding: 20px; border-left: 4px solid #667eea; border-radius: 4px; margin-bottom: 15px;">
+                                <li>Find the user in the table (use search if needed)</li>
+                                <li>Click the <strong>"Edit"</strong> button in the Actions column</li>
+                                <li>Modal popup appears with the user's current information</li>
+                                <li>Modify any fields you wish to change</li>
+                                <li>Click <strong>"Update User"</strong> to save changes</li>
+                                <li>Modal closes and table updates with new values</li>
+                                <li>Success message confirms the update</li>
+                            </ol>
+
+                            <p><strong style="color: #0077aa;">Deleting a User:</strong></p>
+                            <ol style="background-color: #ffe0e0; padding: 20px; border-left: 4px solid #f44336; border-radius: 4px; margin-bottom: 15px;">
+                                <li>Find the user in the table</li>
+                                <li>Click the <strong>"Delete"</strong> button (red) in the Actions column</li>
+                                <li>Confirmation dialog appears asking "Are you sure?"</li>
+                                <li>Click <strong>"Yes, Delete"</strong> to confirm deletion (this is permanent)</li>
+                                <li>User is removed from the table</li>
+                                <li>Success message appears: "User deleted successfully"</li>
+                                <li><strong>Note:</strong> Deleted users cannot be recovered</li>
+                            </ol>
+
+                            <p><strong style="color: #0077aa;">Data Storage & Persistence:</strong></p>
+                            <div style="background-color: #fff3e0; padding: 15px; border-left: 4px solid #ff9800; border-radius: 4px; margin-bottom: 15px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li><strong>Storage:</strong> User data is stored in your browser's localStorage (not on the server)</li>
+                                    <li><strong>Persistence:</strong> Data survives page refreshes and browser sessions</li>
+                                    <li><strong>Sync:</strong> Each browser maintains its own user data (not shared across devices)</li>
+                                    <li><strong>Privacy:</strong> Data is stored locally - clearing browser data will reset users</li>
+                                    <li><strong>Limitations:</strong> Maximum ~5-10MB of data depending on browser</li>
+                                </ul>
+                            </div>
+
+                            <p><strong style="color: #0077aa;">Tips & Tricks:</strong></p>
+                            <div style="background-color: #e8f5e9; padding: 15px; border-left: 4px solid #4caf50; border-radius: 4px;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    <li>✓ Use consistent email formats to make searching easier</li>
+                                    <li>✓ Search for duplicate users before adding to avoid duplicates</li>
+                                    <li>✓ Add detailed job titles so filtering is more useful</li>
+                                    <li>✓ Use the Bio field for notes about the user</li>
+                                    <li>✓ User Management works great on mobile devices</li>
+                                    <li>✓ Sort table columns by clicking headers</li>
+                                    <li>✓ Combine search + job filter for powerful filtering</li>
+                                </ul>
+                            </div>
+
+                            <p style="margin-top: 20px;"><strong style="color: #0077aa;">Troubleshooting User Management:</strong></p>
+                            <table class="table table-sm" style="background-color: #f5f5f5; margin-top: 10px;">
+                                <thead style="background-color: #ff9800; color: white;">
+                                    <tr>
+                                        <th>Problem</th>
+                                        <th>Solution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Users disappear after closing browser</td>
+                                        <td>This is normal - data is browser-specific. Clear browser cache to reset.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Can't add user</td>
+                                        <td>Make sure Name and Email fields are filled (these are required)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Search not finding users</td>
+                                        <td>Search is case-insensitive. Check spelling of name/email/phone</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Edit modal won't open</td>
+                                        <td>Try clicking Edit button again or refresh the page</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Delete button not working</td>
+                                        <td>Confirm the deletion dialog and click "Yes, Delete"</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Changes not saving</td>
+                                        <td>Check browser localStorage is enabled. Try a different browser.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h4 style="color: #0099cc; margin-top: 30px;">12. Error Messages</h4>
                             <p><strong>Common errors and solutions:</strong></p>
                             <div class="table-responsive" style="margin-top: 15px;">
                                 <table class="table table-sm" style="background-color: #f5f5f5;">

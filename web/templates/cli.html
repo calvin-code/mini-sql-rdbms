@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-4" style="height: calc(100vh - 200px); display: flex; flex-direction: column;">
+    <div class="row h-100">
+        <div class="col-12 d-flex flex-column h-100">
+            <div class="card shadow h-100 d-flex flex-column">
+                <div class="card-header" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; flex-shrink: 0;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-terminal me-2"></i><strong>Mini-SQL CLI</strong></h5>
+                        <div class="text-muted" style="font-size: 12px;">Type commands • Arrow keys for history • Ctrl+L to clear</div>
+                    </div>
+                </div>
+
+                <div class="card-body flex-grow-1 d-flex flex-column" style="background-color: #0f0f0f; padding: 0; overflow: hidden;">
+                    <!-- Terminal Output -->
+                    <div id="terminal" style="
+                        background-color: #0f0f0f;
+                        color: #00ff00;
+                        font-family: 'Courier New', monospace;
+                        padding: 15px;
+                        flex-grow: 1;
+                        overflow-y: auto;
+                        white-space: pre-wrap;
+                        word-wrap: break-word;
+                        line-height: 1.5;
+                        font-size: 13px;
+                    ">Welcome to Mini-SQL RDBMS CLI
+Type 'help' for commands or 'exit' to quit
+</div>
+
+                    <!-- Input Line -->
+                    <div style="
+                        background-color: #1a1a2e;
+                        border-top: 1px solid #0ff;
+                        padding: 10px 15px;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-shrink: 0;
+                    ">
+                        <span style="color: #00ff00; font-family: 'Courier New', monospace; font-weight: bold; user-select: none;">$</span>
+                        <input 
+                            type="text" 
+                            id="cmdInput" 
+                            style="
+                                background-color: transparent;
+                                color: #00ff00;
+                                border: none;
+                                border-bottom: 2px solid #0ff;
+                                font-family: 'Courier New', monospace;
+                                padding: 5px;
+                                outline: none;
+                                flex-grow: 1;
+                                font-size: 13px;
+                                caret-color: #00ff00;
+                            "
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const terminal = document.getElementById('terminal');
+    const cmdInput = document.getElementById('cmdInput');
+    
+    let commandHistory = JSON.parse(localStorage.getItem('cliHistory')) || [];
+    let historyIndex = -1;
+    let currentCommand = '';
+
+    function escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function formatOutput(text) {
+        if (typeof text === 'string') {
+            return text;
+        }
+        if (Array.isArray(text)) {
+            if (text.length === 0) return '(0 rows)';
+            
+            // Format as table
+            const headers = Object.keys(text[0]);
+            const rows = text.map(row => headers.map(h => String(row[h] || '')));
+            
+            const colWidths = headers.map((h, i) => 
+                Math.max(h.length, ...rows.map(r => r[i].length))
+            );
+            
+            const separator = '+' + colWidths.map(w => '-'.repeat(w + 2)).join('+') + '+';
+            const header = '| ' + headers.map((h, i) => h.padEnd(colWidths[i])).join(' | ') + ' |';
+            
+            let result = separator + '\n' + header + '\n' + separator + '\n';
+            result += rows.map(r => '| ' + r.map((v, i) => v.padEnd(colWidths[i])).join(' | ') + ' |').join('\n');
+            result += '\n' + separator + '\n(' + text.length + ' rows)';
+            return result;
+        }
+        return JSON.stringify(text, null, 2);
+    }
+
+    function println(text = '') {
+        const line = document.createElement('div');
+        line.innerHTML = escapeHtml(text);
+        terminal.appendChild(line);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function executeCommand(cmd) {
+        const trimmed = cmd.trim();
+        if (!trimmed) {
+            println();
+            return;
+        }
+
+        const upper = trimmed.toUpperCase();
+
+        // Echo command
+        println('$ ' + trimmed);
+
+        // Built-in commands
+        if (upper === 'HELP' || upper === '?') {
+            println();
+            println('Available Commands:');
+            println('');
+            println('SQL Commands:');
+            println('  CREATE TABLE name (col type);     - Create a new table');
+            println('  INSERT INTO table VALUES (...);   - Insert rows');
+            println('  SELECT * FROM table [WHERE ...];  - Query data');
+            println('  UPDATE table SET col=val WHERE;   - Update rows');
+            println('  DELETE FROM table WHERE ...;      - Delete rows');
+            println('  DROP TABLE name;                  - Delete table');
+            println('  DESCRIBE table; or DESC table;    - Show table structure');
+            println('  SHOW TABLES;                      - List all tables');
+            println('  SHOW DATABASES;                   - List databases');
+            println('');
+            println('CLI Commands:');
+            println('  help, ?                           - Show this help');
+            println('  clear, cls                        - Clear screen');
+            println('  history                           - Show command history');
+            println('  exit, quit                        - Exit CLI');
+            println('');
+            println('Tips:');
+            println('  • Use arrow keys (↑/↓) to navigate command history');
+            println('  • Press Ctrl+L to clear the screen');
+            println('  • Press Tab for command suggestions');
+            println();
+            return;
+        }
+
+        if (upper === 'CLEAR' || upper === 'CLS') {
+            terminal.innerHTML = 'Welcome to Mini-SQL RDBMS CLI\nType \'help\' for commands or \'exit\' to quit\n';
+            return;
+        }
+
+        if (upper === 'HISTORY') {
+            println();
+            if (commandHistory.length === 0) {
+                println('No command history');
+            } else {
+                commandHistory.forEach((cmd, idx) => {
+                    println((idx + 1).toString().padStart(3) + '  ' + cmd);
+                });
+            }
+            println();
+            return;
+        }
+
+        if (upper === 'EXIT' || upper === 'QUIT') {
+            println();
+            println('Goodbye!');
+            cmdInput.disabled = true;
+            return;
+        }
+
+        // SQL Commands
+        let sqlCmd = trimmed;
+        if (!sqlCmd.endsWith(';')) {
+            sqlCmd += ';';
+        }
+
+        executeSQLCommand(sqlCmd);
+
+        // Add to history
+        if (!commandHistory[0] === trimmed) {
+            commandHistory.unshift(trimmed);
+            commandHistory = commandHistory.slice(0, 100);
+            localStorage.setItem('cliHistory', JSON.stringify(commandHistory));
+        }
+        historyIndex = -1;
+    }
+
+    function executeSQLCommand(cmd) {
+        fetch('{{ url_for("execute_sql") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ sql: cmd })
+        })
+        .then(response => response.json())
+        .then(data => {
+            println();
+            if (data.success) {
+                // Priority: data/rows (SHOW commands) > result (SELECT) > message
+                let displayData = null;
+                
+                if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+                    displayData = data.data;
+                } else if (data.rows && Array.isArray(data.rows) && data.rows.length > 0) {
+                    displayData = data.rows;
+                } else if (data.result && Array.isArray(data.result) && data.result.length > 0) {
+                    displayData = data.result;
+                }
+                
+                if (displayData) {
+                    // Format and display table
+                    const output = formatOutput(displayData);
+                    println(output);
+                } else if (data.message) {
+                    // Success message
+                    println(data.message);
+                } else if (data.result && typeof data.result === 'object') {
+                    // Object response
+                    println(JSON.stringify(data.result, null, 2));
+                } else {
+                    println('OK');
+                }
+            } else {
+                println('ERROR: ' + (data.error || 'Unknown error'));
+            }
+            println();
+        })
+        .catch(err => {
+            println();
+            println('ERROR: ' + err.message);
+            println();
+        });
+    }
+
+    // Key event handlers
+    cmdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const cmd = cmdInput.value.trim();
+            cmdInput.value = '';
+            executeCommand(cmd);
+        } 
+        else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            historyIndex++;
+            if (historyIndex >= commandHistory.length) {
+                historyIndex = commandHistory.length - 1;
+            }
+            if (historyIndex >= 0) {
+                cmdInput.value = commandHistory[historyIndex];
+            }
+        } 
+        else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            historyIndex--;
+            if (historyIndex < 0) {
+                cmdInput.value = '';
+                historyIndex = -1;
+            } else {
+                cmdInput.value = commandHistory[historyIndex];
+            }
+        }
+        else if (e.ctrlKey && e.key === 'l') {
+            e.preventDefault();
+            executeCommand('clear');
+        }
+        else if (e.key === 'Tab') {
+            e.preventDefault();
+            const val = cmdInput.value.toUpperCase();
+            const commands = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'DESCRIBE', 'SHOW', 'HELP', 'CLEAR', 'HISTORY', 'EXIT'];
+            const match = commands.find(c => c.startsWith(val));
+            if (match) {
+                cmdInput.value = match + ' ';
+            }
+        }
+    });
+
+    cmdInput.addEventListener('keypress', (e) => {
+        // Prevent default only for Enter, allow other printable chars
+    });
+
+    // Focus input on page load and when clicking terminal
+    cmdInput.focus();
+
+    terminal.addEventListener('click', () => {
+        cmdInput.focus();
+    });
+
+    // Prevent right-click context menu in terminal
+    terminal.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+    });
+</script>
+
+<style>
+    #terminal::-webkit-scrollbar {
+        width: 10px;
+    }
+    
+    #terminal::-webkit-scrollbar-track {
+        background: #1a1a2e;
+    }
+    
+    #terminal::-webkit-scrollbar-thumb {
+        background: #0ff;
+        border-radius: 5px;
+    }
+    
+    #terminal::-webkit-scrollbar-thumb:hover {
+        background: #00ff00;
+    }
+    
+    #cmdInput::selection {
+        background-color: #0ff;
+        color: #000;
+    }
+</style>
+{% endblock %}
